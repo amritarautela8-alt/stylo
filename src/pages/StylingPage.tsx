@@ -232,26 +232,58 @@ const StylingPage = () => {
             </Card>
 
             {suggestion && (
-              <Card className="bg-primary/5">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-primary" />
-                    AI Styling Suggestion
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-foreground leading-relaxed">{suggestion}</p>
-                  
-                  {weatherCheck && (
-                    <Alert variant={weatherCheck.suitable ? 'default' : 'destructive'}>
-                      <ThermometerSun className="w-4 h-4" />
-                      <AlertDescription>
-                        {weatherCheck.recommendation}
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                </CardContent>
-              </Card>
+              <>
+                <Card className="bg-gradient-to-br from-primary/10 to-accent/10 border-primary/20">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-primary" />
+                      Your Styled Outfit
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="bg-background/80 backdrop-blur-sm rounded-lg p-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        {items.filter(item => selectedItems.includes(item.id)).map((item) => (
+                          <div key={item.id} className="relative rounded-lg overflow-hidden border-2 border-primary/30 shadow-lg hover:shadow-xl transition-shadow">
+                            <div className="aspect-square bg-muted">
+                              <img
+                                src={item.imageData}
+                                alt={item.name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-3">
+                              <p className="text-white text-sm font-semibold drop-shadow-lg">{item.name}</p>
+                              <Badge variant="secondary" className="text-xs mt-1">
+                                {item.category}
+                              </Badge>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div className="bg-background/60 backdrop-blur-sm rounded-lg p-4 border border-border">
+                      <div className="flex items-start gap-2">
+                        <Sparkles className="w-4 h-4 text-primary mt-1 flex-shrink-0" />
+                        <div>
+                          <p className="text-sm font-semibold mb-1 text-foreground">AI Styling Tip</p>
+                          <p className="text-sm text-muted-foreground leading-relaxed">{suggestion}</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {weatherCheck && (
+                      <Alert variant={weatherCheck.suitable ? 'default' : 'destructive'} className="border-2">
+                        <ThermometerSun className="w-4 h-4" />
+                        <AlertDescription className="font-medium">
+                          {weatherCheck.recommendation}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+                  </CardContent>
+                </Card>
+              </>
             )}
           </div>
         </div>
