@@ -49,6 +49,101 @@ const StylingPage = () => {
     );
   };
 
+  const handleQuickSuggestion = async () => {
+    if (items.length < 2) {
+      toast({
+        title: 'Not Enough Items',
+        description: 'Add at least 2 items to your wardrobe first',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setGenerating(true);
+    setSuggestion('');
+    setWeatherCheck(null);
+
+    try {
+      const topItems = items.filter(item => item.category === 'top');
+      const bottomItems = items.filter(item => item.category === 'bottom');
+      const dressItems = items.filter(item => item.category === 'dress');
+      const outerwearItems = items.filter(item => item.category === 'outerwear');
+      const shoesItems = items.filter(item => item.category === 'shoes');
+
+      let autoSelectedItems: WardrobeItem[] = [];
+
+      if (weather && weather.temp < 15 && outerwearItems.length > 0) {
+        autoSelectedItems.push(outerwearItems[Math.floor(Math.random() * outerwearItems.length)]);
+      }
+
+      if (dressItems.length > 0 && Math.random() > 0.5) {
+        autoSelectedItems.push(dressItems[Math.floor(Math.random() * dressItems.length)]);
+      } else {
+        if (topItems.length > 0) {
+          autoSelectedItems.push(topItems[Math.floor(Math.random() * topItems.length)]);
+        }
+        if (bottomItems.length > 0) {
+          autoSelectedItems.push(bottomItems[Math.floor(Math.random() * bottomItems.length)]);
+        }
+      }
+
+      if (shoesItems.length > 0) {
+        autoSelectedItems.push(shoesItems[Math.floor(Math.random() * shoesItems.length)]);
+      }
+
+      if (autoSelectedItems.length < 2) {
+        const remainingItems = items.filter(item => !autoSelectedItems.includes(item));
+        while (autoSelectedItems.length < 2 && remainingItems.length > 0) {
+          const randomIndex = Math.floor(Math.random() * remainingItems.length);
+          autoSelectedItems.push(remainingItems[randomIndex]);
+          remainingItems.splice(randomIndex, 1);
+        }
+      }
+
+      setSelectedItems(autoSelectedItems.map(item => item.id));
+
+      const itemsData = autoSelectedItems.map(item => ({
+        category: item.category,
+        colors: item.colors,
+        imageData: item.imageData
+      }));
+
+      const aiSuggestion = await generateOutfitSuggestion(itemsData, 'today');
+      setSuggestion(aiSuggestion);
+
+      if (weather) {
+        const categories = autoSelectedItems.map(item => item.category);
+        const suitability = checkOutfitWeatherSuitability(categories, weather);
+        setWeatherCheck(suitability);
+      }
+
+      const outfit = {
+        id: `outfit_${Date.now()}`,
+        items: autoSelectedItems,
+        occasion: 'Quick Suggestion',
+        weatherSuitability: weatherCheck?.recommendation || 'Not checked',
+        aiSuggestion,
+        createdAt: new Date().toISOString()
+      };
+      
+      outfitStorage.add(outfit);
+
+      toast({
+        title: 'Outfit Suggested!',
+        description: 'Here\'s what you should wear today'
+      });
+    } catch (error) {
+      console.error('Error generating quick suggestion:', error);
+      toast({
+        title: 'Generation Failed',
+        description: 'Failed to generate outfit suggestion',
+        variant: 'destructive'
+      });
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const handleGenerateOutfit = async () => {
     if (selectedItems.length < 2) {
       toast({
@@ -115,6 +210,31 @@ const StylingPage = () => {
           <h1 className="text-3xl xl:text-4xl font-bold text-foreground mb-2">AI Styling Assistant</h1>
           <p className="text-muted-foreground">Select items and let AI create the perfect outfit</p>
         </div>
+
+        <Card className="mb-6 bg-gradient-to-r from-primary/20 to-accent/20 border-primary/30">
+          <CardContent className="pt-6">
+            <div className="flex flex-col xl:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-lg">What Should I Wear Today?</h3>
+                  <p className="text-sm text-muted-foreground">Get an instant AI-powered outfit suggestion</p>
+                </div>
+              </div>
+              <Button
+                size="lg"
+                onClick={handleQuickSuggestion}
+                disabled={generating || items.length < 2}
+                className="w-full xl:w-auto"
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                {generating ? 'Creating Outfit...' : 'Suggest Outfit'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {weather && (
           <Card className="mb-6 bg-accent/20">
