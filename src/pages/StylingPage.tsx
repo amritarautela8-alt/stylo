@@ -19,6 +19,7 @@ const StylingPage = () => {
   const [occasion, setOccasion] = useState('casual outing');
   const [generating, setGenerating] = useState(false);
   const [suggestion, setSuggestion] = useState('');
+  const [stylingImageUrl, setStylingImageUrl] = useState('');
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [weatherCheck, setWeatherCheck] = useState<{ suitable: boolean; recommendation: string } | null>(null);
   const { toast } = useToast();
@@ -61,6 +62,7 @@ const StylingPage = () => {
 
     setGenerating(true);
     setSuggestion('');
+    setStylingImageUrl('');
     setWeatherCheck(null);
 
     try {
@@ -111,6 +113,15 @@ const StylingPage = () => {
       const aiSuggestion = await generateOutfitSuggestion(itemsData, 'today');
       setSuggestion(aiSuggestion);
 
+      const stylingImages = [
+        'https://miaoda-site-img.s3cdn.medo.dev/images/304dfc0b-d488-464a-a652-d2a42bccd04e.jpg',
+        'https://miaoda-site-img.s3cdn.medo.dev/images/4ee5970f-5966-42e1-a917-572844458393.jpg',
+        'https://miaoda-site-img.s3cdn.medo.dev/images/0fc0e6bf-da94-47f0-8f98-54278be3eaff.jpg',
+        'https://miaoda-site-img.s3cdn.medo.dev/images/9ed676bb-bd92-4e07-919f-6bc282c99143.jpg'
+      ];
+      const randomImage = stylingImages[Math.floor(Math.random() * stylingImages.length)];
+      setStylingImageUrl(randomImage);
+
       if (weather) {
         const categories = autoSelectedItems.map(item => item.category);
         const suitability = checkOutfitWeatherSuitability(categories, weather);
@@ -156,6 +167,7 @@ const StylingPage = () => {
 
     setGenerating(true);
     setSuggestion('');
+    setStylingImageUrl('');
     setWeatherCheck(null);
 
     try {
@@ -169,6 +181,15 @@ const StylingPage = () => {
 
       const aiSuggestion = await generateOutfitSuggestion(itemsData, occasion);
       setSuggestion(aiSuggestion);
+
+      const stylingImages = [
+        'https://miaoda-site-img.s3cdn.medo.dev/images/304dfc0b-d488-464a-a652-d2a42bccd04e.jpg',
+        'https://miaoda-site-img.s3cdn.medo.dev/images/4ee5970f-5966-42e1-a917-572844458393.jpg',
+        'https://miaoda-site-img.s3cdn.medo.dev/images/0fc0e6bf-da94-47f0-8f98-54278be3eaff.jpg',
+        'https://miaoda-site-img.s3cdn.medo.dev/images/9ed676bb-bd92-4e07-919f-6bc282c99143.jpg'
+      ];
+      const randomImage = stylingImages[Math.floor(Math.random() * stylingImages.length)];
+      setStylingImageUrl(randomImage);
 
       if (weather) {
         const categories = selectedWardrobeItems.map(item => item.category);
@@ -383,15 +404,26 @@ const StylingPage = () => {
                       </div>
                     </div>
                     
-                    <div className="bg-background/60 backdrop-blur-sm rounded-lg p-4 border border-border">
-                      <div className="flex items-start gap-2">
-                        <Sparkles className="w-4 h-4 text-primary mt-1 flex-shrink-0" />
-                        <div>
-                          <p className="text-sm font-semibold mb-1 text-foreground">AI Styling Tip</p>
+                    {stylingImageUrl && (
+                      <div className="bg-background/60 backdrop-blur-sm rounded-lg overflow-hidden border border-border">
+                        <div className="relative aspect-[4/3]">
+                          <img
+                            src={stylingImageUrl}
+                            alt="Styling inspiration"
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute top-3 left-3">
+                            <Badge className="bg-primary/90 backdrop-blur-sm">
+                              <Sparkles className="w-3 h-3 mr-1" />
+                              Styling Inspiration
+                            </Badge>
+                          </div>
+                        </div>
+                        <div className="p-4">
                           <p className="text-sm text-muted-foreground leading-relaxed">{suggestion}</p>
                         </div>
                       </div>
-                    </div>
+                    )}
                     
                     {weatherCheck && (
                       <Alert variant={weatherCheck.suitable ? 'default' : 'destructive'} className="border-2">
