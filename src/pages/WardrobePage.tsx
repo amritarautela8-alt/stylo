@@ -157,7 +157,7 @@ const WardrobePage = () => {
                 <div className="space-y-2">
                   <Label htmlFor="fileUpload">Upload Photo</Label>
                   <div className="flex gap-2">
-                    <Input
+                    <input
                       id="fileUpload"
                       ref={fileInputRef}
                       type="file"
@@ -167,6 +167,7 @@ const WardrobePage = () => {
                       className="hidden"
                     />
                     <Button
+                      type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading}
                       className="w-full"
